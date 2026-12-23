@@ -72,11 +72,13 @@ footer p{max-width:80ch;margin:0}
 {
 const R=Math.sqrt,P=Math.PI,abs=Math.abs;
 /* vars: key|symbol|label|unit|example|flag    */
+/* vis: which inputs to show for each solve-for choice. pick: button text, when it differs from the label. */
 /* s: solvers. Their source text is also what prints as the formula, so the two cannot disagree. */
 const ALL=[
 ['Fans and pumps',[
- {id:'fan-laws',n:'Fan laws',v:['n|RPM₂|New fan speed|RPM|1100','q|CFM₂|New airflow|CFM|11000','c|CFM₁|Existing airflow|CFM|10000','r|RPM₁|Existing fan speed|RPM|1000','s|SP₁|Existing static pressure|in. w.g.|2','b|BHP₁|Existing brake horsepower|BHP|5'],s:{n:o=>o.r*o.q/o.c,q:o=>o.c*o.n/o.r},
-  x:o=>[['New static pressure','in. w.g.',o.s*(o.q/o.c)**2],['New brake horsepower','BHP',o.b*(o.q/o.c)**3],['Speed change','%',100*(o.n/o.r-1)]],note:'SP changes with the square of the speed ratio, and BHP with the cube. Valid for the same fan, density and system. Check maximum fan RPM and motor horsepower before changing the drive.'},
+ {id:'fan-laws',n:'Fan laws',v:['n|RPM₂|New fan speed|RPM|1100','q|CFM₂|New airflow|CFM|11000','c|CFM₁|Existing airflow|CFM|10000','r|RPM₁|Existing fan speed|RPM|1000','s|SP₁|Existing static pressure|in. w.g.|2','b|BHP₁|Existing brake horsepower|BHP|5','t|SP₂|New static pressure|in. w.g.|2.42','z|CFM₂|New airflow|CFM|11000'],s:{n:o=>o.r*o.q/o.c,q:o=>o.c*o.n/o.r,z:o=>o.c*R(o.t/o.s)},
+  pick:{q:'New airflow from RPM',z:'New airflow from SP'},vis:{n:'qcrsb',q:'ncrsb',z:'cst'},
+  x:o=>o.t!==undefined?[['Airflow and speed change','%',100*(o.z/o.c-1)],['Brake horsepower change','%',100*((o.z/o.c)**3-1)]]:[['New static pressure','in. w.g.',o.s*(o.q/o.c)**2],['New brake horsepower','BHP',o.b*(o.q/o.c)**3],['Speed change','%',100*(o.n/o.r-1)]],note:'SP changes with the square of the speed ratio, and BHP with the cube. Valid for the same fan, density and system. Check maximum fan RPM and motor horsepower before changing the drive.'},
  {id:'pump-laws',n:'Pump laws',v:['b|N₂|New speed or diameter|RPM or in|1575','g|GPM₂|New flow|GPM|180','q|GPM₁|Existing flow|GPM|200','n|N₁|Existing speed or diameter|RPM or in|1750','h|H₁|Existing head|ft|60','p|BHP₁|Existing brake horsepower|BHP|5'],s:{b:o=>o.n*o.g/o.q,g:o=>o.q*o.b/o.n},x:o=>[['New head','ft',o.h*(o.g/o.q)**2],['New brake horsepower','BHP',o.p*(o.g/o.q)**3]],note:'Head changes with the square of the ratio, and BHP with the cube. Impeller trims drift from the laws, so confirm on the pump curve.'},
  {id:'sheaves',n:'Sheaves',v:['f|RPMf|Fan speed|RPM|875','m|RPMm|Motor speed|RPM|1750','a|PDm|Motor sheave pitch diameter|in|5','b|PDf|Fan sheave pitch diameter|in|10'],s:{f:o=>o.m*o.a/o.b,a:o=>o.f*o.b/o.m,b:o=>o.m*o.a/o.f,m:o=>o.f*o.b/o.a},note:'Use pitch diameters, not outside diameters.'},
 ]],
@@ -107,11 +109,12 @@ const load=d=>{if(d&&typeof d==='object')S={...S,...d}};
 const val=(c,v)=>S.v[c.id]?.[v.k]??v.d;
 const put=(c,k,x)=>{(S.v[c.id]??={})[k]=x};
 const tgt=c=>c.s&&!c.out?(c.s[S.t[c.id]]?S.t[c.id]:Object.keys(c.s)[0]):null;
+const shown=(c,v)=>{const T=tgt(c);return v.k!==T&&(!c.vis||c.vis[T].includes(v.k))};
 let cur=null,last='';
 
 function compute(c){
  const o={},T=tgt(c);
- for(const v of c.vars){if(v.k===T||c.vis&&!c.vis.includes(v.k))continue;const s=val(c,v);
+ for(const v of c.vars){if(!shown(c,v))continue;const s=val(c,v);
   o[v.k]=num(s);if(isNaN(o[v.k]))throw`Enter ${v.n.charAt(0).toLowerCase()+v.n.slice(1)}.`;if(v.f!=='n'&&o[v.k]<0)throw`${v.n} cannot be negative.`}
  const fn=T?c.s[T]:c.s?c.s._:null,r=fn?fn(o):c.g(o);
  if(!isFinite(r))throw'These values have no answer. Check for a zero or a reversed difference.';
@@ -139,8 +142,8 @@ function draw(){
  const field=v=>{const id=c.id+'-'+v.k,x=esc(val(c,v)),lab=`<label for="${id}">${esc(v.n)}${v.u?` <i>${esc(v.u)}</i>`:''}</label>`;
   return`<div class="f">${lab}<span><input id="${id}" data-k="${v.k}" inputmode="decimal" autocomplete="off" value="${x}">${v.f==='n'?`<button class="btn" type="button" data-neg="${id}" aria-label="Change sign of ${esc(v.n)}">±</button>`:''}</span></div>`};
  $('calc').innerHTML=`<h2>${esc(c.n)}</h2>
- ${ks.length>1?`<fieldset class="for"><legend>Solve for</legend><div>${ks.map(k=>`<button class="btn" type="button" data-t="${k}" aria-pressed="${k===T}">${esc(c.vars.find(v=>v.k===k).n)}</button>`).join('')}</div></fieldset>`:''}
- <div class="in">${c.vars.filter(v=>v.k!==T&&(!c.vis||c.vis.includes(v.k))).map(field).join('')}</div>
+ ${ks.length>1?`<fieldset class="for"><legend>Solve for</legend><div>${ks.map(k=>`<button class="btn" type="button" data-t="${k}" aria-pressed="${k===T}">${esc(c.pick?.[k]??c.vars.find(v=>v.k===k).n)}</button>`).join('')}</div></fieldset>`:''}
+ <div class="in">${c.vars.filter(v=>shown(c,v)).map(field).join('')}</div>
  <div class="out" id="res" aria-live="polite"></div><div class="work" id="work"></div>
  ${c.note?`<p class="note">${esc(c.note)}</p>`:''}
  <div class="act"><button class="btn" id="copy" type="button">Copy result</button><button class="btn" id="reset" type="button">Reset to example</button></div>`;
