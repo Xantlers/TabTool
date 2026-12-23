@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TAB quick calculators</title>
-<meta name="claude:search" content="A short set of everyday calculators for HVAC testing, adjusting and balancing (TAB): fan laws, pump laws, sheaves, rectangular, round and flat oval duct, airflow and velocity pressure. Tap a calculator, choose what to solve for, and see the answer with the worked formula. Looks like a green handheld test meter.">
+<meta name="claude:search" content="A short set of everyday calculators for HVAC testing, adjusting and balancing (TAB): fan laws, pump laws, sheaves, rectangular, round and flat oval duct, airflow, velocity pressure, and duct traverse hole and reading positions. Tap a calculator, choose what to solve for, and see the answer with the worked formula. Looks like a green handheld test meter.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17181a);--ink:light-dark(#16171a,#f1f1ee);--mute:light-dark(#5a5d63,#a9acb1);--line:light-dark(#d9dade,#3a3c41);--soft:light-dark(#f3f3f1,#222427);--grn:light-dark(#3cc46e,#2fb062);--blk:#16171a;--lcd:light-dark(#cdd6c4,#b9c4ae);--red:light-dark(#c3142d,#ff7d8a)}
@@ -60,6 +60,16 @@ dl{margin:12px 0 0;padding-top:10px;border-top:1.5px solid #16171a55;display:gri
 dt{font-size:14px;line-height:1.3}dd{margin:0;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
 .work{margin:20px 0 0;font-size:18px;font-weight:500;overflow-wrap:anywhere}
 .work div+div{color:var(--mute);margin-top:4px}
+.plan svg{display:block;width:100%;height:auto;margin:20px 0 0}
+.plan svg rect,.plan svg .duct{fill:var(--soft);stroke:var(--ink);stroke-width:2}
+.plan svg path{stroke:var(--mute);stroke-dasharray:3 3;fill:none}
+.plan svg circle:not(.duct){fill:var(--grn);stroke:var(--ink)}
+.plan h3{font-size:22px;margin-top:20px}
+.plan p{margin:2px 0 8px;color:var(--mute)}
+.plan .warn{color:var(--ink);font-weight:600;margin-top:16px}
+.plan ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:0;padding:0;list-style:none;counter-reset:n}
+.plan li{counter-increment:n;border:1.5px solid var(--line);border-radius:6px;padding:6px 10px;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+.plan li::before{content:counter(n);display:block;font-weight:500;font-size:14px;color:var(--mute)}
 .note{max-width:68ch;margin:14px 0 0}
 .act{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 footer{border-top:1px solid var(--line);padding-block:18px 40px;font-size:14px;color:var(--mute)}
@@ -90,7 +100,35 @@ const ALL=[
  {id:'airflow',n:'Airflow',v:['q|CFM|Airflow|CFM|2400','v|V|Average velocity|FPM|1200','a|A|Free area|ft²|2'],s:{q:o=>o.v*o.a,v:o=>o.q/o.a,a:o=>o.q/o.v}},
  {id:'velocity-pressure',n:'Velocity pressure',v:['v|V|Velocity|FPM|1266','p|VP|Velocity pressure|in. w.g.|0.1'],s:{v:o=>4005*R(o.p),p:o=>(o.v/4005)**2},note:'4005 is for standard air: sea level, 70 °F.'},
 ]],
+['Duct traverse',[
+ {id:'rectangular-traverse',n:'Rectangular traverse',v:['w|W|Side you drill|in|24','h|H|Depth the probe reaches across|in|12'],out:['Total readings','points'],
+  g:o=>{const[a,b]=grid(o.w,o.h);return a*b},
+  x:o=>{const[a,b]=grid(o.w,o.h),e=R(4*o.w*o.h/P);return[['Holes to drill','',a],['Hole spacing','in',tape(o.w/a)],['Readings per hole','',b],['Reading spacing','in',tape(o.h/b)],...straight(e)]},
+  plan:o=>{const[a,b]=grid(o.w,o.h);return{holes:['Drill holes at','from the inside edge of the duct',even(o.w,a)],reads:['Take readings at','from the inside of the drilled wall',even(o.h,b)],svg:drawRect(o,a,b),
+   warn:o.w/a>6||o.h/b>6?`This duct is big enough to reach the 64-reading limit, so the points are more than 6 in apart. Keeping them within 6 in would take ${Math.max(4,Math.ceil(o.w/6))*Math.max(4,Math.ceil(o.h/6))} readings.`:''}},
+  note:'Equal-area method: at least 16 readings, no more than 6 in apart, up to 64. Use inside dimensions, clear of any liner. Add the insulation and duct wall thickness when you mark the probe. Average the velocities, not the velocity pressures.'},
+ {id:'round-traverse',n:'Round traverse',v:['d|D|Inside diameter|in|14'],out:['Total readings','points'],
+  g:o=>o.d>0?2*ring(o.d):NaN,
+  x:o=>[['Holes to drill','',2],['Distance between holes, around the duct','in',tape(P*o.d/4)],['Readings per hole','',ring(o.d)],...straight(o.d)],
+  plan:o=>({holes:['Drill holes at','around the duct',null],reads:['Take readings at','from the inside of the drilled wall, same for both holes',rings(o.d)],svg:drawRound(o.d),warn:''}),
+  note:'Equal-area method: 6 readings per hole under 10 in, 8 from 10 to 12 in, and 10 over 12 in. The two holes are 90° apart. Readings are closer together near the walls, and none is taken at the center. Add the insulation and duct wall thickness when you mark the probe. Average the velocities, not the velocity pressures.'},
+]],
 ];
+
+/* Traverse layout. Rectangular: centers of equal areas, 6 in apart at most, 16 to 64 readings, 4 or more each way. */
+const grid=(w,h)=>{if(!(w>0&&h>0))return[NaN,NaN];const n=x=>Math.max(4,Math.ceil(x/6)),a=n(w),b=n(h);if(a*b<=64)return[a,b];
+ return[[8,8],[16,4],[4,16]].reduce((p,q)=>Math.max(w/q[0],h/q[1])<Math.max(w/p[0],h/p[1])?q:p)};
+const even=(x,n)=>Array.from({length:n},(_,i)=>x*(i+.5)/n);
+/* Round: readings per diameter, at the centers of area of equal-area rings. */
+const ring=d=>d<10?6:d<=12?8:10;
+const rings=d=>{const n=ring(d),r=Array.from({length:n/2},(_,i)=>d/2*R((2*i+1)/n));return[...r.map(x=>d/2-x).reverse(),...r.map(x=>d/2+x)]};
+/* inches to the nearest 1/16, as read on a tape */
+const tape=x=>{let n=Math.round(x*16),d=16,w=Math.floor(n/16);n%=16;while(n&&n%2===0){n/=2;d/=2}return n?`${w||''}${w?' ':''}${n}/${d}`:String(w)};
+const straight=e=>[['Straight duct before the holes (7 diameters)','ft',7*e/12],['Straight duct after the holes (3 diameters)','ft',3*e/12]];
+const drawRect=(o,a,b)=>{const k=Math.min(300/o.w,220/o.h),w=o.w*k,h=o.h*k,r=Math.max(.8,Math.min(4,.3*w/a,.3*h/b)),X=even(w,a),Y=even(h,b);
+ return svg(w,h,`${a} holes with ${b} readings each`,`<rect width="${w}" height="${h}"/>${X.map(x=>`<path d="M${x} -14V${h}"/>${Y.map(y=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}`).join('')}`)};
+const drawRound=d=>svg(220,220,`2 holes, 90 degrees apart, with ${ring(d)} readings each`,`<circle class="duct" cx="110" cy="110" r="110"/><path d="M110 -14V220M-14 110H220"/>${rings(d).map(x=>x*220/d).map(y=>`<circle cx="110" cy="${y}" r="4"/><circle cx="${y}" cy="110" r="4"/>`).join('')}`);
+const svg=(w,h,label,body)=>`<svg viewBox="-16 -16 ${w+32} ${h+32}" style="max-width:${w+32}px" role="img" aria-label="${label}">${body}</svg>`;
 
 const CS=ALL.flatMap(([cat,a])=>a.map(c=>(c.cat=cat,c.vars=c.v.map(s=>{const[k,y,n,u,d,f]=s.split('|');return{k,y,n,u,d,f}}),c)));
 const by=Object.fromEntries(CS.map(c=>[c.id,c]));
@@ -122,17 +160,19 @@ function compute(c){
  if(tv&&tv.f!=='n'&&r<0)throw'These values give a negative answer. Check which reading is larger.';
  if(T)o[T]=r;
  const left=T?tv.y:c.out[0],sub={...o,sub:1};
- return{o,r,label:T?tv.n:c.out[0],unit:T?tv.u:c.out[1],rows:c.x?c.x(o):[],say:c.say?.(o),f:fn?[`${left} = ${show(c,fn,o)}`,`${left} = ${show(c,fn,sub)} = ${fmt(r)}`]:[c.t]};
+ return{o,r,label:T?tv.n:c.out[0],unit:T?tv.u:c.out[1],rows:c.x?c.x(o):[],say:c.say?.(o),plan:c.plan?.(o),f:fn?[`${left} = ${show(c,fn,o)}`,`${left} = ${show(c,fn,sub)} = ${fmt(r)}`]:[]};
 }
+const cell=x=>typeof x==='string'?x:fmt(x),marks=p=>p?[p.holes,p.reads].filter(m=>m[2]):[];
 function paint(){
- const c=cur,b=$('res');if(!b)return;let h,w='';
+ const c=cur,b=$('res');if(!b)return;let h,w='',m='';
  try{const z=compute(c);
   const T=tgt(c);if(T)put(c,T,String(+z.r.toPrecision(6)));
-   h=`<p>${esc(z.label)}</p><div class="big">${fmt(z.r)}<small>${esc(z.unit)}</small></div>${z.say?`<p class="say">${esc(z.say)}</p>`:''}${z.rows.length?`<dl>${z.rows.map(r=>`<div><dt>${esc(r[0])}</dt><dd>${fmt(r[2])} ${esc(r[1])}</dd></div>`).join('')}</dl>`:''}`;
+   h=`<p>${esc(z.label)}</p><div class="big">${fmt(z.r)}<small>${esc(z.unit)}</small></div>${z.say?`<p class="say">${esc(z.say)}</p>`:''}${z.rows.length?`<dl>${z.rows.map(r=>`<div><dt>${esc(r[0])}</dt><dd>${cell(r[2])} ${esc(r[1])}</dd></div>`).join('')}</dl>`:''}`;
    w=z.f.map(x=>`<div>${esc(x)}</div>`).join('');
-   last=[c.n,`${z.label}: ${fmt(z.r)} ${z.unit}`.trim(),...z.f,...z.rows.map(r=>`${r[0]}: ${fmt(r[2])} ${r[1]}`.trim())].join('\n')
+   if(z.plan)m=`${z.plan.warn?`<p class="warn">${esc(z.plan.warn)}</p>`:''}${z.plan.svg}${marks(z.plan).map(p=>`<h3>${p[0]}</h3><p>Inches ${esc(p[1])}</p><ol>${p[2].map(x=>`<li>${tape(x)}</li>`).join('')}</ol>`).join('')}`;
+   last=[c.n,`${z.label}: ${fmt(z.r)} ${z.unit}`.trim(),...z.f,...z.rows.map(r=>`${r[0]}: ${cell(r[2])} ${r[1]}`.trim()),...marks(z.plan).map(m=>`${m[0]} (in, ${m[1]}): ${m[2].map(tape).join(', ')}`)].join('\n')
  }catch(e){if(typeof e!=='string')console.error(e);last='';h=`<div class="big msg">${esc(typeof e==='string'?e:'Something went wrong with this one.')}</div>`}
- b.innerHTML=h;$('work').innerHTML=w;save();
+ b.innerHTML=h;$('work').innerHTML=w;$('plan').innerHTML=m;save();
 }
 function list(){
  $('list').innerHTML=ALL.map(([n,a])=>`<div><h3>${n}</h3><p>${a.map(c=>`<a href="#${c.id}"${c===cur?' aria-current="page"':''}>${esc(c.n)}</a>`).join('')}</p></div>`).join('');
@@ -144,7 +184,7 @@ function draw(){
  $('calc').innerHTML=`<h2>${esc(c.n)}</h2>
  ${ks.length>1?`<fieldset class="for"><legend>Solve for</legend><div>${ks.map(k=>`<button class="btn" type="button" data-t="${k}" aria-pressed="${k===T}">${esc(c.pick?.[k]??c.vars.find(v=>v.k===k).n)}</button>`).join('')}</div></fieldset>`:''}
  <div class="in">${c.vars.filter(v=>shown(c,v)).map(field).join('')}</div>
- <div class="out" id="res" aria-live="polite"></div><div class="work" id="work"></div>
+ <div class="out" id="res" aria-live="polite"></div><div class="work" id="work"></div><div class="plan" id="plan"></div>
  ${c.note?`<p class="note">${esc(c.note)}</p>`:''}
  <div class="act"><button class="btn" id="copy" type="button">Copy result</button><button class="btn" id="reset" type="button">Reset to example</button></div>`;
  paint();
