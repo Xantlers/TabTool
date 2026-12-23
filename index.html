@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TAB quick calculators</title>
+<meta name="claude:search" content="A short set of everyday calculators for HVAC testing, adjusting and balancing (TAB): fan laws, pump laws, sheaves, rectangular, round and flat oval duct, airflow and velocity pressure. Tap a calculator, choose what to solve for, and see the answer with the worked formula. Looks like a green handheld test meter.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17181a);--ink:light-dark(#16171a,#f1f1ee);--mute:light-dark(#5a5d63,#a9acb1);--line:light-dark(#d9dade,#3a3c41);--soft:light-dark(#f3f3f1,#222427);--grn:light-dark(#3cc46e,#2fb062);--blk:#16171a;--lcd:light-dark(#cdd6c4,#b9c4ae);--red:light-dark(#c3142d,#ff7d8a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px}
+input,select,textarea{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);padding:8px 12px;font-size:17px;font-weight:500}
+textarea{min-height:104px;line-height:1.5}
+:focus-visible{outline:3px solid light-dark(#0a62d0,#7db7ff);outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--grn);color:var(--blk);padding-block:18px 20px}
+header h1{font-size:clamp(28px,4vw,38px);font-weight:700}
+#list{display:grid;grid-template-columns:auto auto;justify-content:start;gap:14px 40px;margin-top:14px}
+#list h3{font-size:16px}
+#list p{display:flex;flex-wrap:wrap;gap:8px;margin:7px 0 0}
+#list a{display:flex;align-items:center;min-height:44px;padding:4px 14px;border:1.5px solid var(--blk);border-radius:6px;color:var(--blk);text-decoration:none;font-weight:600;line-height:1.2}
+#list a[aria-current]{background:var(--blk);color:#fff}
+@media(max-width:900px){#list{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){#list p{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header><div class="wrap"><h1>TAB quick calculators</h1><nav id="list" aria-label="Calculators"></nav></div></header>
+<style>
+main{padding-block:26px 44px}
+#calc{max-width:860px}
+#calc h2{font-size:clamp(28px,4vw,38px);margin-bottom:14px}
+.btn{background:var(--soft);border:1.5px solid var(--line);border-radius:6px;padding:0 14px;font-weight:600;white-space:nowrap}
+.btn[aria-pressed=true]{background:var(--grn);color:var(--blk);border-color:var(--grn)}
+.for{border:0;padding:0;margin:0 0 18px}
+.for legend{font-weight:600;font-size:15px;padding:0;margin-bottom:6px}
+.for div{display:flex;flex-wrap:wrap;gap:8px}
+.in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px 18px}
+.in .wide{grid-column:1/-1}
+.f label{display:block;font-weight:600;font-size:15px;line-height:1.3;margin-bottom:5px}
+.f label i{font-style:normal;font-weight:400;color:var(--mute)}
+.f span{display:flex;gap:6px}
+.f span .btn{padding:0;width:46px;flex:none}
+.out{background:var(--lcd);color:#16171a;border:10px solid var(--blk);border-radius:14px;padding:16px 20px 18px;margin:22px 0 0}
+:root[data-theme=dark] .out{border-color:#000}
+.out p{margin:0;font-weight:600}
+.big{font:700 clamp(40px,8vw,68px)/1.05 "Barlow Semi Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.big small{font-size:.42em;font-weight:600;margin-left:.3em}
+.big.msg{font-size:26px;line-height:1.2;padding-block:12px}
+.out .say{margin-top:6px}
+dl{margin:12px 0 0;padding-top:10px;border-top:1.5px solid #16171a55;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px 20px}
+dt{font-size:14px;line-height:1.3}dd{margin:0;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+.work{margin:20px 0 0;font-size:18px;font-weight:500;overflow-wrap:anywhere}
+.work div+div{color:var(--mute);margin-top:4px}
+.note{max-width:68ch;margin:14px 0 0}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+footer{border-top:1px solid var(--line);padding-block:18px 40px;font-size:14px;color:var(--mute)}
+footer p{max-width:80ch;margin:0}
+</style>
+<main class="wrap"><section id="calc" aria-label="Calculator"></section></main>
+<footer><div class="wrap"><p>Opening values are examples. Your entries stay in this browser.</p></div></footer>
+
+<script>
+{
+const R=Math.sqrt,P=Math.PI,abs=Math.abs;
+/* vars: key|symbol|label|unit|example|flag    */
+/* s: solvers. Their source text is also what prints as the formula, so the two cannot disagree. */
+const ALL=[
+['Fans and pumps',[
+ {id:'fan-laws',n:'Fan laws',v:['n|RPM₂|New fan speed|RPM|1100','q|CFM₂|New airflow|CFM|11000','c|CFM₁|Existing airflow|CFM|10000','r|RPM₁|Existing fan speed|RPM|1000','s|SP₁|Existing static pressure|in. w.g.|2','b|BHP₁|Existing brake horsepower|BHP|5'],s:{n:o=>o.r*o.q/o.c,q:o=>o.c*o.n/o.r},
+  x:o=>[['New static pressure','in. w.g.',o.s*(o.q/o.c)**2],['New brake horsepower','BHP',o.b*(o.q/o.c)**3],['Speed change','%',100*(o.n/o.r-1)]],note:'SP changes with the square of the speed ratio, and BHP with the cube. Valid for the same fan, density and system. Check maximum fan RPM and motor horsepower before changing the drive.'},
+ {id:'pump-laws',n:'Pump laws',v:['b|N₂|New speed or diameter|RPM or in|1575','g|GPM₂|New flow|GPM|180','q|GPM₁|Existing flow|GPM|200','n|N₁|Existing speed or diameter|RPM or in|1750','h|H₁|Existing head|ft|60','p|BHP₁|Existing brake horsepower|BHP|5'],s:{b:o=>o.n*o.g/o.q,g:o=>o.q*o.b/o.n},x:o=>[['New head','ft',o.h*(o.g/o.q)**2],['New brake horsepower','BHP',o.p*(o.g/o.q)**3]],note:'Head changes with the square of the ratio, and BHP with the cube. Impeller trims drift from the laws, so confirm on the pump curve.'},
+ {id:'sheaves',n:'Sheaves',v:['f|RPMf|Fan speed|RPM|875','m|RPMm|Motor speed|RPM|1750','a|PDm|Motor sheave pitch diameter|in|5','b|PDf|Fan sheave pitch diameter|in|10'],s:{f:o=>o.m*o.a/o.b,a:o=>o.f*o.b/o.m,b:o=>o.m*o.a/o.f,m:o=>o.f*o.b/o.a},note:'Use pitch diameters, not outside diameters.'},
+]],
+['Duct size and airflow',[
+ {id:'rectangular-duct',n:'Rectangular duct',v:['q|CFM|Airflow|CFM|2400','w|W|Width|in|24','h|H|Height|in|12','v|V|Velocity|FPM|1200'],s:{q:o=>o.v*o.w*o.h/144,v:o=>144*o.q/(o.w*o.h),w:o=>144*o.q/(o.v*o.h),h:o=>144*o.q/(o.v*o.w)},
+  x:o=>[['Area','ft²',o.w*o.h/144],['Equal-friction round size','in dia.',1.3*(o.w*o.h)**.625/(o.w+o.h)**.25]],note:'Use inside dimensions, clear of any liner.'},
+ {id:'round-duct',n:'Round duct',v:['q|CFM|Airflow|CFM|942','d|D|Inside diameter|in|12','v|V|Velocity|FPM|1200'],s:{q:o=>o.v*P*o.d**2/576,v:o=>576*o.q/(P*o.d**2),d:o=>R(576*o.q/(P*o.v))},x:o=>[['Area','ft²',P*o.d**2/576]]},
+ {id:'oval-duct',n:'Oval duct',v:['q|CFM|Airflow|CFM|2142','w|W|Major axis|in|24','h|H|Minor axis|in|12','v|V|Velocity|FPM|1200'],s:{q:o=>o.v*(P*o.h**2/4+o.h*(o.w-o.h))/144,v:o=>144*o.q/(P*o.h**2/4+o.h*(o.w-o.h)),w:o=>(144*o.q/o.v-P*o.h**2/4)/o.h+o.h},x:o=>[['Area','ft²',(P*o.h**2/4+o.h*(o.w-o.h))/144]]},
+ {id:'airflow',n:'Airflow',v:['q|CFM|Airflow|CFM|2400','v|V|Average velocity|FPM|1200','a|A|Free area|ft²|2'],s:{q:o=>o.v*o.a,v:o=>o.q/o.a,a:o=>o.q/o.v}},
+ {id:'velocity-pressure',n:'Velocity pressure',v:['v|V|Velocity|FPM|1266','p|VP|Velocity pressure|in. w.g.|0.1'],s:{v:o=>4005*R(o.p),p:o=>(o.v/4005)**2},note:'4005 is for standard air: sea level, 70 °F.'},
+]],
+];
+
+const CS=ALL.flatMap(([cat,a])=>a.map(c=>(c.cat=cat,c.vars=c.v.map(s=>{const[k,y,n,u,d,f]=s.split('|');return{k,y,n,u,d,f}}),c)));
+const by=Object.fromEntries(CS.map(c=>[c.id,c]));
+const fmt=n=>{const a=abs(n);if(!isFinite(n))return'–';if(a<1e-12)return'0';if(a>=1e9||a<1e-5)return n.toExponential(3).replace('-','−');
+ const d=a>=1000?0:a>=100?1:a>=10?2:a>=1?3:Math.min(8,3-Math.floor(Math.log10(a)));return n.toLocaleString('en-US',{maximumFractionDigits:d}).replace('-','−')};
+const num=s=>{s=String(s).replace(/,/g,'').replace(/−/g,'-').trim();return s===''?NaN:Number(s)};
+/* print a solver's own source as a formula, with symbols or with numbers */
+const show=(c,fn,o)=>String(fn).replace(/^\s*o\s*=>\s*/,'').replace(/o\.(\w+)|\*\*2(?![\d.])|\*\*|[*\/+\-]|\bR\(|\bP\b/g,(m,k)=>{
+ if(k){const v=c.vars.find(v=>v.k===k);if(!o.sub)return v.y;const t=fmt(o[k]);return o[k]<0?`(${t})`:t}
+ return{'**2':'²','**':'^','*':' × ','/':' ÷ ','+':' + ','-':' − ','R(':'√(',P:'π'}[m]});
+
+const KEY='tab-quick-1',$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,m=>`&#${m.charCodeAt()};`);
+let S={v:{},t:{},cur:''};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const load=d=>{if(d&&typeof d==='object')S={...S,...d}};
+const val=(c,v)=>S.v[c.id]?.[v.k]??v.d;
+const put=(c,k,x)=>{(S.v[c.id]??={})[k]=x};
+const tgt=c=>c.s&&!c.out?(c.s[S.t[c.id]]?S.t[c.id]:Object.keys(c.s)[0]):null;
+let cur=null,last='';
+
+function compute(c){
+ const o={},T=tgt(c);
+ for(const v of c.vars){if(v.k===T||c.vis&&!c.vis.includes(v.k))continue;const s=val(c,v);
+  o[v.k]=num(s);if(isNaN(o[v.k]))throw`Enter ${v.n.charAt(0).toLowerCase()+v.n.slice(1)}.`;if(v.f!=='n'&&o[v.k]<0)throw`${v.n} cannot be negative.`}
+ const fn=T?c.s[T]:c.s?c.s._:null,r=fn?fn(o):c.g(o);
+ if(!isFinite(r))throw'These values have no answer. Check for a zero or a reversed difference.';
+ const tv=T&&c.vars.find(v=>v.k===T);
+ if(tv&&tv.f!=='n'&&r<0)throw'These values give a negative answer. Check which reading is larger.';
+ if(T)o[T]=r;
+ const left=T?tv.y:c.out[0],sub={...o,sub:1};
+ return{o,r,label:T?tv.n:c.out[0],unit:T?tv.u:c.out[1],rows:c.x?c.x(o):[],say:c.say?.(o),f:fn?[`${left} = ${show(c,fn,o)}`,`${left} = ${show(c,fn,sub)} = ${fmt(r)}`]:[c.t]};
+}
+function paint(){
+ const c=cur,b=$('res');if(!b)return;let h,w='';
+ try{const z=compute(c);
+  const T=tgt(c);if(T)put(c,T,String(+z.r.toPrecision(6)));
+   h=`<p>${esc(z.label)}</p><div class="big">${fmt(z.r)}<small>${esc(z.unit)}</small></div>${z.say?`<p class="say">${esc(z.say)}</p>`:''}${z.rows.length?`<dl>${z.rows.map(r=>`<div><dt>${esc(r[0])}</dt><dd>${fmt(r[2])} ${esc(r[1])}</dd></div>`).join('')}</dl>`:''}`;
+   w=z.f.map(x=>`<div>${esc(x)}</div>`).join('');
+   last=[c.n,`${z.label}: ${fmt(z.r)} ${z.unit}`.trim(),...z.f,...z.rows.map(r=>`${r[0]}: ${fmt(r[2])} ${r[1]}`.trim())].join('\n')
+ }catch(e){if(typeof e!=='string')console.error(e);last='';h=`<div class="big msg">${esc(typeof e==='string'?e:'Something went wrong with this one.')}</div>`}
+ b.innerHTML=h;$('work').innerHTML=w;save();
+}
+function list(){
+ $('list').innerHTML=ALL.map(([n,a])=>`<div><h3>${n}</h3><p>${a.map(c=>`<a href="#${c.id}"${c===cur?' aria-current="page"':''}>${esc(c.n)}</a>`).join('')}</p></div>`).join('');
+}
+function draw(){
+ const c=cur,T=tgt(c),ks=c.s&&!c.out?Object.keys(c.s):[];
+ const field=v=>{const id=c.id+'-'+v.k,x=esc(val(c,v)),lab=`<label for="${id}">${esc(v.n)}${v.u?` <i>${esc(v.u)}</i>`:''}</label>`;
+  return`<div class="f">${lab}<span><input id="${id}" data-k="${v.k}" inputmode="decimal" autocomplete="off" value="${x}">${v.f==='n'?`<button class="btn" type="button" data-neg="${id}" aria-label="Change sign of ${esc(v.n)}">±</button>`:''}</span></div>`};
+ $('calc').innerHTML=`<h2>${esc(c.n)}</h2>
+ ${ks.length>1?`<fieldset class="for"><legend>Solve for</legend><div>${ks.map(k=>`<button class="btn" type="button" data-t="${k}" aria-pressed="${k===T}">${esc(c.vars.find(v=>v.k===k).n)}</button>`).join('')}</div></fieldset>`:''}
+ <div class="in">${c.vars.filter(v=>v.k!==T&&(!c.vis||c.vis.includes(v.k))).map(field).join('')}</div>
+ <div class="out" id="res" aria-live="polite"></div><div class="work" id="work"></div>
+ ${c.note?`<p class="note">${esc(c.note)}</p>`:''}
+ <div class="act"><button class="btn" id="copy" type="button">Copy result</button><button class="btn" id="reset" type="button">Reset to example</button></div>`;
+ paint();
+}
+function route(){
+ cur=by[location.hash.slice(1)]||by[S.cur]||CS[0];S.cur=cur.id;draw();list();
+}
+function boot(d){
+ try{load(JSON.parse(localStorage.getItem(KEY)))}catch{}load(d);
+ route();
+}
+$('calc').addEventListener('input',e=>{const k=e.target.dataset.k;if(k){put(cur,k,e.target.value);paint()}});
+$('calc').addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.t){S.t[cur.id]=b.dataset.t;draw();$('calc').querySelector(`[data-t="${b.dataset.t}"]`).focus()}
+ else if(b.dataset.neg){const i=$(b.dataset.neg),x=i.value.trim();i.value=/^[-−]/.test(x)?x.slice(1):'-'+x;put(cur,i.dataset.k,i.value);paint()}
+ else if(b.id==='reset'){delete S.v[cur.id];delete S.t[cur.id];draw()}
+ else if(b.id==='copy'){try{if(!last)throw 0;await navigator.clipboard.writeText(last);b.textContent='Copied'}catch{b.textContent=last?'Copy was blocked':'Nothing to copy'}setTimeout(()=>b.textContent='Copy result',1500)}
+});
+addEventListener('hashchange',route);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
